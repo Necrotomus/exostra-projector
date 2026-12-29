@@ -1,0 +1,24 @@
+name: Projector
+on:
+  schedule:
+    - cron: "3/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: projector
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -c "import PIL" 2>/dev/null || pip install pillow || pip install --break-system-packages pillow
+      - run: test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf || (sudo apt-get update && sudo apt-get install -y fonts-dejavu-core)
+      - run: python3 update_feed.py
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      - run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name=projector -c user.email=projector@users.noreply.github.com commit -qm "New screens"
+          git push
