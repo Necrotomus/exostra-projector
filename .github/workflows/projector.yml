@@ -1,7 +1,5 @@
 name: Projector
 on:
-  schedule:
-    - cron: "3/10 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
